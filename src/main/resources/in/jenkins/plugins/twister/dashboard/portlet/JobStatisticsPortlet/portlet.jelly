@@ -1,0 +1,62 @@
+<?jelly escape-by-default='true'?>
+<j:jelly xmlns:j="jelly:core"
+         xmlns:st="jelly:stapler"
+         xmlns:dp="/hudson/plugins/view/dashboard"
+         xmlns:c="/charts">
+
+  <st:adjunct includes="io.jenkins.plugins.bootstrap5"/>
+  <st:adjunct includes="io.jenkins.plugins.echarts"/>
+
+  <j:set var="stats" value="${it.getJobStatistics(jobs)}"/>
+
+  <dp:decorate-plain portlet="${it}">
+    <!-- Pie Chart (ECharts) -->
+    <div class="row mb-4">
+      <div class="col-12 d-flex justify-content-center">
+        <c:pie-chart id="job-stats-pie-${it.id}" model="${it.getJobStatisticsPieChart(stats)}" height="350" />
+      </div>
+    </div>
+
+    <!-- Statistics Counts Table -->
+    <div class="row">
+      <div class="col-12">
+        <table class="table table-sm table-bordered text-center">
+          <thead class="table-light">
+            <tr>
+              <th>${%TotalJobs}</th>
+              <th>${%SuccessJobs}</th>
+              <th>${%FailedJobs}</th>
+              <th>${%UnstableJobs}</th>
+              <j:if test="${stats.get('aborted') > 0}">
+                <th>${%AbortedJobs}</th>
+              </j:if>
+              <j:if test="${stats.get('notBuilt') > 0}">
+                <th>${%NotBuiltJobs}</th>
+              </j:if>
+              <j:if test="${stats.get('disabled') > 0}">
+                <th>${%DisabledJobs}</th>
+              </j:if>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>${stats.get('total')}</strong></td>
+              <td><strong>${stats.get('success')}</strong></td>
+              <td><strong>${stats.get('failed')}</strong></td>
+              <td><strong>${stats.get('unstable')}</strong></td>
+              <j:if test="${stats.get('aborted') > 0}">
+                <td><strong>${stats.get('aborted')}</strong></td>
+              </j:if>
+              <j:if test="${stats.get('notBuilt') > 0}">
+                <td><strong>${stats.get('notBuilt')}</strong></td>
+              </j:if>
+              <j:if test="${stats.get('disabled') > 0}">
+                <td><strong>${stats.get('disabled')}</strong></td>
+              </j:if>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </dp:decorate-plain>
+</j:jelly>

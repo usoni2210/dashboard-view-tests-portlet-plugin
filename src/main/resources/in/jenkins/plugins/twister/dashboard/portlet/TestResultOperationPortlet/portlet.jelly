@@ -1,0 +1,65 @@
+<?jelly escape-by-default='true'?>
+<j:jelly xmlns:j="jelly:core"
+         xmlns:st="jelly:stapler"
+         xmlns:dp="/hudson/plugins/view/dashboard" 
+         xmlns:l="/lib/layout" 
+         xmlns:bs="/bootstrap5">
+
+  <st:adjunct includes="io.jenkins.plugins.bootstrap5"/>
+
+  <j:set var="jobDetailsJson" value="${it.getJobDetailsAsJson()}"/>
+
+  <dp:decorate-plain portlet="${it}">
+    <div class="mx-1 my-2">
+      <fieldset class="border rounded-0">
+        <legend class="float-none w-auto">Copy Jobs Status</legend>
+          <div class="card-body row">
+            <button class="jenkins-button col rounded-0" onclick="copyAsMarkdown()"><l:icon src="symbol-list"/> ${%CopyToMarkdown}</button>
+            <button class="jenkins-button col rounded-0" onclick="copyAsCSV()"><l:icon src="symbol-list"/> ${%CopyAsCSV}</button>
+          </div>
+      </fieldset>
+    </div>
+
+    <!-- JavaScript for Copy Functionality -->
+    <script type="text/javascript">
+      <![CDATA[
+      (function () {
+        // Parse job data from JSON - only generated once on page load
+        const jobsData = ]]>${jobDetailsJson}<![CDATA[
+
+        function copyToClipboard(text) {
+          navigator.clipboard.writeText(text).then(function () {
+            notificationBar.show('Copied to clipboard', notificationBar.SUCCESS)
+          }, function (err) {
+            console.error('Failed to copy result: ', err)
+            notificationBar.show('Failed to copy result', notificationBar.ERROR)
+          });
+        }
+
+        // Format as Markdown - generated only when button is clicked
+        window.copyAsMarkdown = function () {
+          let text = '| Job Name | Status | Success Build | Total Tests | Success | Failed | Skipped |\n';
+          text += '|----------|--------|-------|-------------|---------|------|--------|\n';
+          jobsData.forEach(function (job) {
+            let buildInfo = job.status === 'SUCCESS' ? '[#' + job.buildNumber +'](' + job.buildUrl + ')' : '';
+            let jobName = '[' + job.name + '](' + job.jobUrl + ')'
+            text += '| ' + jobName + ' | ' + job.status + ' | ' + buildInfo + ' | ' +
+                job.testTotal + ' | ' + job.testSuccess + ' | ' + job.testSkip + ' | ' + job.testFailed + ' |\n';
+          });
+          copyToClipboard(text);
+        };
+
+        // Format as CSV - generated only when button is clicked
+        window.copyAsCSV = function () {
+          let text = 'Job Name,Job Url,Status,Build #,Build Url,Total Test,Success,Failed,Skipped\n';
+          jobsData.forEach(function (job) {
+            text += job.name + ',' + job.jobUrl + ',' + job.status + ',' + job.buildNumber + ',' + job.buildUrl + ',' +
+                job.testTotal + ',' + job.testSuccess + ',' +  job.testSkip + ',' +  job.testFailed + '\n';
+          });
+          copyToClipboard(text);
+        };
+      })();
+      ]]>
+    </script>
+  </dp:decorate-plain>
+</j:jelly>

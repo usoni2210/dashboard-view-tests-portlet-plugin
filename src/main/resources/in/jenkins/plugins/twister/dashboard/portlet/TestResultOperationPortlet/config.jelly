@@ -1,0 +1,9 @@
+<?jelly escape-by-default='true'?>
+<j:jelly xmlns:j="jelly:core"
+         xmlns:f="/lib/form">
+
+  <!-- Display Name -->
+  <f:entry title="${%Display name}">
+    <f:textbox field="displayName" default="${descriptor.getDisplayName()}"/>
+  </f:entry>
+</j:jelly>

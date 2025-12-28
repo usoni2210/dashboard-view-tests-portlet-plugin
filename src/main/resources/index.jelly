@@ -1,0 +1,4 @@
+<?jelly escape-by-default='true'?>
+<div>
+  This plugin adds a Dashboard View portlet that displays test jobs statistics and option to copy it
+</div>
